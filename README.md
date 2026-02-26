@@ -272,8 +272,8 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## 📧 Contact
 
 For questions or collaboration:
-- **GitHub**: [@karim238253](https://github.com/karim238253)
-- **Repository**: [Chebyshev-AI-Matcher](https://github.com/karim238253/Chebyshev-AI-Matcher)
+- **GitHub**: [@KareemMas3ud](https://github.com/KareemMas3ud)
+- **Repository**: [Chebyshev-AI-Matcher](https://github.com/KareemMas3ud/Chebyshev-AI-Matcher)
 
 ---
 
