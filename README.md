@@ -98,16 +98,35 @@ flowchart LR
 ### Analytical Chebyshev Design (Small Reflection Theory)
 For a complex load $Z_L = R_L + jX_L$ matched to characteristic impedance $Z_0$ using $N = 5$ quarter-wave sections with maximum passband ripple $a_m = 0.05$:
 
-1. **Load Reflection Magnitude**:
-   $$|\Gamma_L| = \left|\frac{Z_L - Z_0}{Z_L + Z_0}\right|$$
-2. **Chebyshev Scaling Factor ($S$)**:
-   $$S = \cosh\left(\frac{1}{N}\operatorname{arccosh}\left(\frac{|\Gamma_L|}{a_m}\right)\right) \quad \text{(clamped to } S = 1 \text{ if } |\Gamma_L| < a_m\text{)}$$
-3. **Symmetric Section Reflection Coefficients ($N = 5$)**:
-   $$\Gamma_0 = \Gamma_5 = \frac{a_m}{2}S^5, \qquad \Gamma_1 = \Gamma_4 = \frac{a_m}{2}\left(5S^5 - 5S^3\right), \qquad \Gamma_2 = \Gamma_3 = \frac{a_m}{2}\left(10S^5 - 15S^3 + 5S\right)$$
-4. **Iterative Section Impedances**:
-   $$Z_{k+1} = Z_k \cdot e^{2\Gamma_k}, \quad k = 0, 1, 2, 3, 4$$
-5. **Frequency Response**:
-   $$|\Gamma(f/f_0)| = a_m \cdot \left|T_5(S\cos\theta)\right|, \qquad T_5(x) = 16x^5 - 20x^3 + 5x, \qquad \theta = \frac{\pi}{2}\frac{f}{f_0}$$
+1. **Load Reflection Magnitude**
+
+   $$
+   |\Gamma_L| = \left|\frac{Z_L - Z_0}{Z_L + Z_0}\right|
+   $$
+
+2. **Chebyshev Scaling Factor ($S$)** *(clamped to $S = 1$ when $|\Gamma_L| < a_m$)*
+
+   $$
+   S = \cosh\left(\frac{1}{N}\cosh^{-1}\left(\frac{|\Gamma_L|}{a_m}\right)\right)
+   $$
+
+3. **Symmetric Section Reflection Coefficients ($N = 5$)**
+
+   $$
+   \Gamma_0 = \Gamma_5 = \frac{a_m}{2}S^5, \qquad \Gamma_1 = \Gamma_4 = \frac{a_m}{2}\left(5S^5 - 5S^3\right), \qquad \Gamma_2 = \Gamma_3 = \frac{a_m}{2}\left(10S^5 - 15S^3 + 5S\right)
+   $$
+
+4. **Iterative Section Impedances**
+
+   $$
+   Z_{k+1} = Z_k \cdot e^{2\Gamma_k}, \qquad k = 0, 1, 2, 3, 4
+   $$
+
+5. **Frequency Response**
+
+   $$
+   |\Gamma(f/f_0)| = a_m \cdot \left|T_5(S\cos\theta)\right|, \qquad T_5(x) = 16x^5 - 20x^3 + 5x, \qquad \theta = \frac{\pi}{2}\frac{f}{f_0}
+   $$
 
 ### Verified Model Accuracy
 Evaluated on the repository's 250-sample `Chebyshev_Dataset.xlsx` (80/20 split, `random_state=42`, converged in 196 iterations):
