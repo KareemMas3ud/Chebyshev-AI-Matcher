@@ -40,6 +40,10 @@ dist/
 *.h5
 *.joblib
 
+# MATLAB
+*.asv
+*.m~
+
 # Temporary files
 *.tmp
 temp/
