@@ -23,8 +23,8 @@
 **Chebyshev AI Matcher** combines classical microwave engineering with neural-network surrogate modeling to synthesize **5-section ($N = 5$) Chebyshev multi-section impedance transformers** for complex loads $Z_L = R_L + jX_L$.
 
 - **MATLAB Synthetic Dataset Generator (`MatLab Code/chebychev_Transformer.m`)**: Applies **Small Reflection Theory** across 250 complex load points ($Z_0 = 85\;\Omega$, $R_L \in [30, 280]\;\Omega$, $X_L \in [-60, 190]\;\Omega$, passband ripple $a_m = 0.05$) to generate `Chebyshev_Dataset.xlsx` and compare passband bandwidth across $N = 1$ to $N = 5$ sections.
-- **Neural Network Surrogate (`Al Model/train_model.py` & `Al Model/app.py`)**: Trains a two-hidden-layer `MLPRegressor` (`100 → 100`, ReLU, Adam) with dual `StandardScaler` normalization to predict all five characteristic section impedances ($Z_1\text{–}Z_5$) simultaneously, achieving **1.0527 Ω MAE** (**0.78% MAPE**) on the 20% held-out test split.
-- **Interactive Validation Dashboard (`Al Model/app.py`)**: A live Streamlit workspace where engineers adjust $Z_0$, $R_L$, and $X_L$ in real time to inspect AI-predicted impedances side by side against analytical Small Reflection Theory, per-section percentage error metrics, and the equal-ripple Chebyshev frequency response $|\Gamma(f/f_0)|$.
+- **Neural Network Surrogate (`Al Model/train_model.py` & `Al Model/app.py`)**: Trains a two-hidden-layer `MLPRegressor` (`100 → 100`, ReLU, Adam) with dual `StandardScaler` normalization to predict all five characteristic section impedances ($Z_1$–$Z_5$) simultaneously, achieving **1.0527 Ω MAE** (**0.78% MAPE**) on the 20% held-out test split.
+- **Interactive Validation Dashboard (`Al Model/app.py`)**: A live Streamlit workspace where engineers adjust $Z_0$, $R_L$, and $X_L$ in real time to inspect AI-predicted impedances side by side against analytical Small Reflection Theory, per-section percentage error metrics, and the equal-ripple Chebyshev frequency response $\lvert\Gamma(f/f_0)\rvert$.
 
 ---
 
@@ -34,9 +34,9 @@
 | :--- | :--- |
 | **Synthetic RF Dataset Pipeline** | MATLAB script synthesizes 250 labeled complex-load designs ($N=5$, $a_m=0.05$, $Z_0=85\;\Omega$) and plots multi-order ($N=1\dots5$) bandwidth comparisons. |
 | **Multi-Output Neural Inference** | `MLPRegressor(hidden_layer_sizes=(100, 100), activation='relu', solver='adam', max_iter=5000)` predicts $[Z_1, Z_2, Z_3, Z_4, Z_5]$ from $[Z_0, R_L, X_L]$ in milliseconds. |
-| **Live Analytical Cross-Check** | Independently evaluates $|\Gamma_L|$, Chebyshev scaling constant $S$, symmetric step reflections ($\Gamma_0\text{–}\Gamma_5$), and theoretical $Z_1\text{–}Z_5$ for every user input. |
-| **Per-Section Error Verification** | Formats a live comparison table reporting AI Prediction, Manual Theory, and percentage error for each section ($0.12\%\text{–}1.71\%$ even on the out-of-range default load $300 + j200\;\Omega$). |
-| **Equal-Ripple Frequency Response** | Dynamically renders $|\Gamma(f/f_0)| = a_m |T_5(S\cos\theta)|$ over $f/f_0 \in [0, 2]$ with the dashed $a_m = 0.05$ ripple ceiling to verify matched bandwidth. |
+| **Live Analytical Cross-Check** | Independently evaluates $\lvert\Gamma_L\rvert$, Chebyshev scaling constant $S$, symmetric step reflections ($\Gamma_0$–$\Gamma_5$), and theoretical $Z_1$–$Z_5$ for every user input. |
+| **Per-Section Error Verification** | Formats a live comparison table reporting AI Prediction, Manual Theory, and percentage error for each section (0.12%–1.71% even on the out-of-range default load $300 + j200\;\Omega$). |
+| **Equal-Ripple Frequency Response** | Dynamically renders $\lvert\Gamma(f/f_0)\rvert = a_m \lvert T_5(S\cos\theta)\rvert$ over $f/f_0 \in [0, 2]$ with the dashed $a_m = 0.05$ ripple ceiling to verify matched bandwidth. |
 
 ---
 
@@ -98,35 +98,35 @@ flowchart LR
 ### Analytical Chebyshev Design (Small Reflection Theory)
 For a complex load $Z_L = R_L + jX_L$ matched to characteristic impedance $Z_0$ using $N = 5$ quarter-wave sections with maximum passband ripple $a_m = 0.05$:
 
-1. **Load Reflection Magnitude**
+**1. Load Reflection Magnitude**
 
-   $$
-   |\Gamma_L| = \left|\frac{Z_L - Z_0}{Z_L + Z_0}\right|
-   $$
+```math
+|\Gamma_L| = \left|\frac{Z_L - Z_0}{Z_L + Z_0}\right|
+```
 
-2. **Chebyshev Scaling Factor ($S$)** *(clamped to $S = 1$ when $|\Gamma_L| < a_m$)*
+**2. Chebyshev Scaling Factor ($S$)** (clamped to $S = 1$ when $|\Gamma_L| \lt a_m$)
 
-   $$
-   S = \cosh\left(\frac{1}{N}\cosh^{-1}\left(\frac{|\Gamma_L|}{a_m}\right)\right)
-   $$
+```math
+S = \cosh\left(\frac{1}{N}\cosh^{-1}\left(\frac{|\Gamma_L|}{a_m}\right)\right)
+```
 
-3. **Symmetric Section Reflection Coefficients ($N = 5$)**
+**3. Symmetric Section Reflection Coefficients ($N = 5$)**
 
-   $$
-   \Gamma_0 = \Gamma_5 = \frac{a_m}{2}S^5, \qquad \Gamma_1 = \Gamma_4 = \frac{a_m}{2}\left(5S^5 - 5S^3\right), \qquad \Gamma_2 = \Gamma_3 = \frac{a_m}{2}\left(10S^5 - 15S^3 + 5S\right)
-   $$
+```math
+\Gamma_0 = \Gamma_5 = \frac{a_m}{2}S^5, \qquad \Gamma_1 = \Gamma_4 = \frac{a_m}{2}\left(5S^5 - 5S^3\right), \qquad \Gamma_2 = \Gamma_3 = \frac{a_m}{2}\left(10S^5 - 15S^3 + 5S\right)
+```
 
-4. **Iterative Section Impedances**
+**4. Iterative Section Impedances**
 
-   $$
-   Z_{k+1} = Z_k \cdot e^{2\Gamma_k}, \qquad k = 0, 1, 2, 3, 4
-   $$
+```math
+Z_{k+1} = Z_k \cdot e^{2\Gamma_k}, \qquad k = 0, 1, 2, 3, 4
+```
 
-5. **Frequency Response**
+**5. Frequency Response**
 
-   $$
-   |\Gamma(f/f_0)| = a_m \cdot \left|T_5(S\cos\theta)\right|, \qquad T_5(x) = 16x^5 - 20x^3 + 5x, \qquad \theta = \frac{\pi}{2}\frac{f}{f_0}
-   $$
+```math
+|\Gamma(f/f_0)| = a_m \cdot \left|T_5(S\cos\theta)\right|, \qquad T_5(x) = 16x^5 - 20x^3 + 5x, \qquad \theta = \frac{\pi}{2}\frac{f}{f_0}
+```
 
 ### Verified Model Accuracy
 Evaluated on the repository's 250-sample `Chebyshev_Dataset.xlsx` (80/20 split, `random_state=42`, converged in 196 iterations):
@@ -147,7 +147,7 @@ Evaluated on the repository's 250-sample `Chebyshev_Dataset.xlsx` (80/20 split, 
 
 ### Prerequisites
 - **Python 3.8+** (`pip` and `venv`)
-- **MATLAB R2020a+** *(optional — only needed to regenerate `Chebyshev_Dataset.xlsx` or plot the $N=1\dots5$ MATLAB comparison)*
+- **MATLAB R2020a+** (optional — only needed to regenerate `Chebyshev_Dataset.xlsx` or plot the $N = 1$ to $N = 5$ MATLAB comparison)
 
 ### 1. Clone & Create a Virtual Environment
 ```bash
@@ -178,7 +178,7 @@ Open `http://localhost:8501` in your browser and adjust $Z_0$, $R_L$, and $X_L$ 
 cd "Al Model"
 python train_model.py
 ```
-This trains the `MLPRegressor`, prints test-set MAE in Ohms, and prompts for custom $R_L$ and $X_L$ values (with $Z_0 = 85\;\Omega$) to output predicted $Z_1\text{–}Z_5$ impedances in the terminal.
+This trains the `MLPRegressor`, prints test-set MAE in Ohms, and prompts for custom $R_L$ and $X_L$ values (with $Z_0 = 85\;\Omega$) to output predicted $Z_1$–$Z_5$ impedances in the terminal.
 
 ### 4. Regenerate the Dataset in MATLAB (Optional)
 1. Open `MatLab Code/chebychev_Transformer.m` in MATLAB.
